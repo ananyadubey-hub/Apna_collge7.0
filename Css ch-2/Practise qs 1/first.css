@@ -1,0 +1,40 @@
+h1{
+  color:#1b74e4;
+}
+
+#serchbutton{
+  background-color: black;
+  color:white;
+}
+.button{
+  background-color: aqua;
+}
+*{
+  font-family: 'Courier';
+}
+h3+p{
+  color: pink;
+  background-color:palevioletred;
+  text-decoration-color: blueviolet;
+  text-decoration: dotted;
+}
+div > button{
+  background-color: cadetblue;
+}
+table > tr{
+  background-color: rgb(70, 52, 6);
+  color: cyan;
+}
+div > h1{
+  background-color: olivedrab;
+  color: white;
+}
+
+input[type="text"]{
+  background-color: hotpink;
+  color: rgb(9, 8, 8);
+}
+input[type="password"]{
+  background-color: rgb(42, 5, 117);
+  color:rgb(238, 230, 238)
+}

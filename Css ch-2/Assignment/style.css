@@ -1,0 +1,38 @@
+/* h1{
+  color:pink;
+
+}
+#greet{
+  color:yellow;
+}
+.myClass{
+  color:brown;
+}
+
+/* 2nd qs css */
+/* dic p{
+  background-color: black;
+}
+.para{
+  background-color: rgb(255, 0, 21);
+} 
+ p{
+  background-color:green;
+} */ */
+/* qs3 */
+/* .greetDiv .greet{
+  color: rgb(0, 0, 0);
+}
+
+.greetDiv p.green{
+  color:blue;
+
+}
+.greetDiv.greet{
+  color:red;
+} */
+
+/* inheritance exples */
+div{
+background-color: rgb(114, 165, 42);
+}

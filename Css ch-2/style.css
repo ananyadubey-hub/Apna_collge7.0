@@ -1,0 +1,46 @@
+ h1{
+  background-color: brown;
+  color: pink;
+}
+.button{
+  background-color: rgb(105, 6, 22);
+  color: white;
+}
+/* id selector */
+ #table{
+  background-color: blueviolet;
+  color: crimson;
+}
+
+h2,h3{
+  background-color: deeppink;
+  color:"black";
+} 
+
+/* *{
+  background-color: darkcyan;
+} */
+ p{
+  background-color: lawngreen;
+ }
+ #msg{
+  background-color: blueviolet;
+ }
+ #form{
+  background-color: cornflowerblue;
+  
+ }
+ .my table{
+  background-color: fuchsia;
+  color: black;
+ }
+
+ nav a{
+background-color: rgba(20, 100, 0, 0.205);
+color:black;
+ }
+
+ div a{
+  background-color: darkslategrey;
+  color: black;
+ }

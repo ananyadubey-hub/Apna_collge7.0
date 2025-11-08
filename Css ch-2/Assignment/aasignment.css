@@ -1,0 +1,49 @@
+#mainTopic{
+  color: blue;
+}
+*{
+  text-align: center;
+  
+  
+}
+h1,h2,h3{
+  font-style: geogia;
+}
+
+p{
+  background-color: cornflowerblue;
+  color: white;
+}
+button:hover{
+  background-color: purple;
+  color:white;
+}
+p:hover{
+  background-color: coral;
+  color:black;
+}
+h1:hover{
+  background-color: crimson;
+  color: black;
+  font-weight: 300;
+  font-display: optional;
+}
+ /* #yes:checked{
+  background-color: deeppink;
+  color:black;
+
+ } */
+  input[type="checkbox"]:checked+label{
+    background-color: rgb(104, 85, 9);
+    color:black;
+    font-weight: bold;
+  }
+  h1::first-letter{
+    color:blueviolet;
+  }
+p::first-line{
+  color:chartreuse;
+}
+body{
+  background-color: rgb(165, 134, 42);
+}

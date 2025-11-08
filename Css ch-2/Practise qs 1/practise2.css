@@ -1,0 +1,10 @@
+/* 
+div{
+  background-color: rgb(225, 205, 16);
+}
+#myId{
+  color: rgb(36, 0, 26);
+} */
+ div > p{
+  color:green;
+ }

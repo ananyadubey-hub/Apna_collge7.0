@@ -1,0 +1,26 @@
+#outer {
+  height: 150px;
+  width: 100px;
+  background-color: white;
+  border: 3px solid black;
+  margin-left: 50px;
+}
+
+.inner {
+  border:2px;
+  margin: 17px;
+  border-radius: 50%;
+  border:2px;
+}
+
+#red {
+  background-color: red;
+}
+
+#yellow {
+  background-color: yellow;
+}
+
+#green {
+  background-color: green;
+}

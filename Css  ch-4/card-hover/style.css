@@ -1,0 +1,19 @@
+.card{
+  background-color: rgb(178, 24, 50);
+  width:200px;
+  transition: 4s;
+  height: 200px;
+  border:2px solid rgb(26, 25, 25);
+  display:inline-block;
+  margin: 10px;
+  border-radius: 10px;
+  box-shadow:0px 4px 8px  rgb(0, 0, 0);
+}
+img{
+  width:100%;
+  border-radius: 5px 5px 0 0;
+}
+.card:hover{
+
+    box-shadow:0px 8px 16px  rgb(223, 19, 19);
+}

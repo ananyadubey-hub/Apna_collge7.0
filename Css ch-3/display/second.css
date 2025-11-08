@@ -1,0 +1,18 @@
+p{
+  background-color: brown;
+  display: inline;
+}
+h1{
+  background-color: chartreuse;
+  display: inline;
+}
+h2{
+  display: inline;
+}
+div{
+  background-color: crimson;
+}
+span{
+  background-color: deeppink;
+  display: block;
+}

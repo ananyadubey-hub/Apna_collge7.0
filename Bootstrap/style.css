@@ -1,0 +1,9 @@
+/* .container{
+  background-color: pink; */
+
+  /* 1 */
+  .hero {
+  max-width: 1200px;
+  margin: auto;
+  padding: 40px;
+}

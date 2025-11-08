@@ -1,0 +1,19 @@
+div{
+  background-color:rgb(210, 20, 52);
+  border:1px;
+  height:400px;
+  width: 400px;
+  margin: 20px auto;
+  box-shadow: 2px 2px 8px yellow;
+  transition: 10s;
+  background-image: url(https://img.freepik.com/premium-photo/group-people-are-sitting-around-table-with-computers-keyboards_976492-21619.jpg);
+ 
+  /* background-size: contain; */
+
+}
+div:hover{
+  border-radius: 50%;
+}
+
+ /* background-image: url(https://tse2.mm.bing.net/th/id/OIP.49Qg8i1x5nEyAzzufwP6GQHaE8?w=1200&h=800&rs=1&pid=ImgDetMain&o=7&rm=3);
+  background-image: url(https://img.freepik.com/premium-photo/collaborative-coding-project-team-working-together-table_1160544-63247.jpg?w=1060); */

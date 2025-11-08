@@ -1,0 +1,47 @@
+h1{
+  text-align: left;
+  border: solid;
+  width:auto;
+  background-color: pink;
+}
+h2{
+  text-align: right;
+  background: red;
+}
+h3{
+  text-align: center;
+background-color: chartreuse;
+font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+}
+h4{
+  text-align: justify;
+  background-color: crimson;
+}
+h1{
+  font-weight: 400;
+  text-decoration:wavy  underline;
+}
+h2{
+  font-weight: bolder;
+ text-decoration: overline;
+ line-height: 10px;
+}
+h3{
+  font-weight: bold;
+  text-decoration: line-through;
+  font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+}
+h4{
+  font-weight: 100;
+  font-family: serif;
+
+}
+p{
+  font-weight: lighter;
+  text-decoration: line-through;
+  /* line-height: 2.5; */
+  line-height: normal;
+  letter-spacing:2px;
+  font-size:15px;
+  font-family: sans-serif;
+}

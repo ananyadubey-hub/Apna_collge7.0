@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Birthday Wishes — Interactive Cards</title>
+<style>
+  :root{
+    --bg:#0f1724;
+    --card:#0b1220;
+    --muted:#9aa8c0;
+    --accent:#ff6b6b;
+    --glass: rgba(255,255,255,0.03);
+    --radius:16px;
+    --maxw:1100px;
+  }
+  [data-theme="light"]{
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --muted: #475569;
+    --accent: #ff4d6d;
+    --glass: rgba(15,23,42,0.04);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg,var(--bg), #07101a 120%);
+    color: #e6eef6;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+    gap:20px;
+  }
+
+  .container{
+    width:100%;
+    max-width:var(--maxw);
+    margin:auto;
+  }
+
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:18px;
+  }
+  header h1{
+    margin:0;
+    font-size:20px;
+    letter-spacing:0.2px;
+  }
+  .controls{
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+  .btn{
+    background:var(--glass);
+    border:1px solid rgba(255,255,255,0.04);
+    color:inherit;
+    padding:8px 12px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:600;
+    font-size:14px;
+  }
+  .btn.ghost{background:transparent}
+  .btn.primary{
+    background:linear-gradient(90deg,var(--accent), #ff9aa2);
+    color:#07101a;
+    border:none;
+  }
+
+  .layout{
+    display:grid;
+    grid-template-columns: 1fr 420px;
+    gap:20px;
+  }
+
+  /* Left: hero + cards */
+  .hero{
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:var(--radius);
+    padding:18px;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,0.03);
+  }
+  .hero-top{
+    display:flex;
+    gap:16px;
+    align-items:center;
+  }
+  .hero .video-wrap{
+    flex:0 0 160px;
+    height:100px;
+    border-radius:12px;
+    overflow:hidden;
+    position:relative;
+    box-shadow: 0 6px 18px rgba(2,6,23,0.6);
+  }
+  .hero .video-wrap video, .hero .video-wrap iframe{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .hero .intro{
+    flex:1;
+  }
+  .hero p{margin:6px 0 0;color:var(--muted)}
+  .wish-grid{
+    margin-top:14px;
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:12px;
+  }
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:12px;
+    padding:12px;
+    min-height:120px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    border:1px solid rgba(255,255,255,0.02);
+  }
+  .card h3{margin:0;font-size:15px}
+  .card p{margin:0;color:var(--muted);font-size:13px;flex:1}
+  .card .card-actions{
+    display:flex;
+    gap:8px;
+    justify-content:flex-end;
+  }
+
+  /* Right: preview */
+  .preview{
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:var(--radius);
+    padding:16px;
+    border:1px solid rgba(255,255,255,0.03);
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .preview .canvas{
+    height:320px;
+    border-radius:12px;
+    overflow:hidden;
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(135deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+  }
+  .preview .meta{display:flex;gap:8px;justify-content:space-between;align-items:center}
+  .small{font-size:12px;color:var(--muted)}
+
+  /* modal */
+  .modal {
+    position:fixed;
+    inset:0;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:1200;
+  }
+  .modal.show{display:flex}
+  .backdrop{
+    position:absolute; inset:0; background:linear-gradient(90deg, rgba(2,6,23,0.6), rgba(2,6,23,0.4));
+    backdrop-filter: blur(4px);
+  }
+  .modal-card{
+    position:relative;
+    z-index:2;
+    width:min(900px, 96%);
+    height:min(540px, 86%);
+    background:var(--card);
+    border-radius:14px;
+    overflow:hidden;
+  }
+  .modal .close{
+    position:absolute; top:10px; right:12px; z-index:3; border-radius:8px;
+  }
+
+  /* confetti canvas overlay */
+  #confettiCanvas{
+    position:fixed;
+    pointer-events:none;
+    inset:0;
+    z-index:1500;
+  }
+
+  footer{margin-top:16px;color:var(--muted);font-size:13px;text-align:center}
+
+  /* responsive */
+  @media (max-width:980px){
+    .layout{grid-template-columns:1fr; padding-bottom:40px}
+    .preview .canvas{height:240px}
+  }
+
+</style>
+</head>
+<body>
+
+<div class="container" id="app" data-theme="dark">
+
+  <header>
+    <h1>🎂 Birthday Wishes Studio</h1>
+    <div class="controls">
+      <button class="btn" id="themeToggle" title="Toggle theme">Toggle theme</button>
+      <button class="btn ghost" id="openGallery">Open Gallery</button>
+      <button class="btn primary" id="newWishBtn">Create & Send</button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <!-- LEFT: hero + cards -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-top">
+        <div class="video-wrap" aria-hidden="true">
+          <!-- Replace src with your local clip or hosted mp4 -->
+          <video autoplay muted loop playsinline id="heroVideo">
+            <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+            <!-- fallback: YouTube iframe (lazy) -->
+            <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0&controls=0&showinfo=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" title="hero-yt"></iframe>
+          </video>
+        </div>
+        <div class="intro">
+          <h2 id="heroTitle">Send a special birthday wish</h2>
+          <p>Choose a style below. Click a card to preview, copy, download or play a video message.</p>
+        </div>
+      </div>
+
+      <div class="wish-grid" id="wishGrid" aria-live="polite">
+        <!-- Cards will be injected by JS -->
+      </div>
+    </section>
+
+    <!-- RIGHT: preview -->
+    <aside class="preview" aria-labelledby="previewLabel">
+      <div class="meta">
+        <div>
+          <div id="previewLabel" style="font-weight:700">Preview</div>
+          <div class="small" id="previewHint">Select a wish card to see it here</div>
+        </div>
+        <div>
+          <button class="btn" id="copyBtn" title="Copy wish">Copy</button>
+          <button class="btn" id="downloadBtn" title="Download PNG">Download</button>
+        </div>
+      </div>
+
+      <div class="canvas" id="cardPreview" role="img" aria-label="Selected wish preview">
+        <!-- Render SVG-like content here -->
+        <div id="renderArea" style="text-align:center;padding:14px;width:100%">
+          <svg id="svgPreview" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 600 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Birthday card preview">
+            <defs>
+              <linearGradient id="g1" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#ff9aa2"></stop>
+                <stop offset="1" stop-color="#ff6b6b"></stop>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="100%" height="100%" rx="18" fill="#071826"></rect>
+            <rect x="18" y="18" width="564" height="324" rx="12" fill="url(#g1)" opacity="0.18"></rect>
+            <text id="svgTitle" x="300" y="120" font-family="Inter, Arial" font-size="28" fill="#fff" text-anchor="middle">Happy Birthday!</text>
+            <text id="svgMessage" x="300" y="170" font-family="Inter, Arial" font-size="16" fill="#f0f7fb" text-anchor="middle" width="520">Wishing you a beautiful day full of love & surprises.</text>
+            <circle cx="520" cy="300" r="28" fill="#fff" opacity="0.06"></circle>
+            <text id="svgFrom" x="500" y="308" font-size="12" fill="#fff" text-anchor="middle">— From a friend</text>
+          </svg>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:space-between;align-items:center;">
+        <div class="small" id="selectedLabel">No wish selected</div>
+        <div>
+          <button class="btn" id="playVideoBtn">Play Video</button>
+          <button class="btn primary" id="sendBtn">Send (Confetti!)</button>
+        </div>
+      </div>
+
+      <footer>Tip: click "Download" to save a PNG of the preview, or "Copy" to copy the text.</footer>
+    </aside>
+  </main>
+</div>
+
+<!-- modal for video / gallery -->
+<div class="modal" id="modal" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="backdrop" tabindex="-1"></div>
+  <div class="modal-card" role="document">
+    <button class="btn close" id="closeModal" aria-label="Close">Close</button>
+    <div id="modalContent" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:transparent;">
+      <!-- Video iframe will be injected -->
+      <div id="videoHolder" style="width:100%;height:100%;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- confetti canvas -->
+<canvas id="confettiCanvas" width="800" height="600" aria-hidden="true"></canvas>
+
+<script>
+/* ====== Data: wishes ====== */
+const wishes = [
+  {
+    id:'w1',
+    title:'Warm & Heartfelt',
+    message: 'Happy Birthday! May your day be filled with love, joy, and delightful surprises. 🎉',
+    from:'— From a true friend',
+    video:'https://www.youtube.com/embed/3GwjfUFyY6M' // sample
+  },
+  {
+    id:'w2',
+    title:'Funny & Playful',
+    message: 'Happy Birthday! Another year wiser... or at least better at hiding the evidence. 😄',
+    from:'— Your partner in crime',
+    video:'https://www.youtube.com/embed/dQw4w9WgXcQ'
+  },
+  {
+    id:'w3',
+    title:'Elegant & Simple',
+    message: 'Wishing you a year of peace, growth, and beautiful moments. Happy Birthday. 🌿',
+    from:'— With warm wishes',
+    video:'https://www.youtube.com/embed/oHg5SJYRHA0'
+  },
+  {
+    id:'w4',
+    title:'Surprise Video Wish',
+    message: 'Press play for a little surprise! Hope this makes your day extra bright. ✨',
+    from:'— Everyone who loves you',
+    video:'https://www.youtube.com/embed/2Vv-BfVoq4g'
+  }
+];
+
+/* ====== DOM refs ====== */
+const wishGrid = document.getElementById('wishGrid');
+const svgTitle = document.getElementById('svgTitle');
+const svgMessage = document.getElementById('svgMessage');
+const svgFrom = document.getElementById('svgFrom');
+const selectedLabel = document.getElementById('selectedLabel');
+const copyBtn = document.getElementById('copyBtn');
+const downloadBtn = document.getElementById('downloadBtn');
+const playVideoBtn = document.getElementById('playVideoBtn');
+const sendBtn = document.getElementById('sendBtn');
+const modal = document.getElementById('modal');
+const videoHolder = document.getElementById('videoHolder');
+const closeModal = document.getElementById('closeModal');
+const confettiCanvas = document.getElementById('confettiCanvas');
+const app = document.getElementById('app');
+const themeToggle = document.getElementById('themeToggle');
+const newWishBtn = document.getElementById('newWishBtn');
+const openGallery = document.getElementById('openGallery');
+
+/* ====== Init: render cards ====== */
+let selectedWish = null;
+function renderCards(){
+  wishGrid.innerHTML = '';
+  for(const w of wishes){
+    const card = document.createElement('article');
+    card.className = 'card';
+    card.tabIndex = 0;
+    card.setAttribute('role','button');
+    card.setAttribute('aria-pressed','false');
+    card.dataset.id = w.id;
+
+    card.innerHTML = `
+      <h3>${escapeHtml(w.title)}</h3>
+      <p>${escapeHtml(w.message)}</p>
+      <div class="card-actions">
+        <button class="btn" data-action="preview">Preview</button>
+        <button class="btn" data-action="play">Play</button>
+      </div>
+    `;
+    // click handlers
+    card.addEventListener('click', (e)=>{
+      if(e.target.dataset.action === 'play'){
+        openModalWithVideo(w.video);
+      } else {
+        selectWishById(w.id);
+      }
+    });
+    // keyboard accessibility
+    card.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        selectWishById(w.id);
+      }
+    });
+    wishGrid.appendChild(card);
+  }
+}
+
+/* ====== Select & preview ====== */
+function selectWishById(id){
+  const w = wishes.find(x=>x.id===id);
+  if(!w) return;
+  selectedWish = w;
+  // update SVG preview texts
+  svgTitle.textContent = w.title;
+  svgMessage.textContent = w.message;
+  svgFrom.textContent = w.from;
+  selectedLabel.textContent = `${w.title} selected`;
+  // mark selected card visually (simple)
+  document.querySelectorAll('.card').forEach(c=>c.style.boxShadow='none');
+  const el = document.querySelector(`.card[data-id="${id}"]`);
+  if(el) el.style.boxShadow = '0 8px 26px rgba(0,0,0,0.6)';
+}
+
+/* ====== Modal / video handling ====== */
+function openModalWithVideo(ytUrl){
+  // ytUrl expected as embed src (e.g. https://www.youtube.com/embed/ID)
+  videoHolder.innerHTML = '';
+  const iframe = document.createElement('iframe');
+  iframe.width = '100%';
+  iframe.height = '100%';
+  iframe.src = ytUrl + '?rel=0&autoplay=1';
+  iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+  iframe.frameBorder = '0';
+  iframe.title = 'Video message';
+  videoHolder.appendChild(iframe);
+  modal.classList.add('show');
+  modal.setAttribute('aria-hidden','false');
+}
+function closeModalFn(){
+  modal.classList.remove('show');
+  modal.setAttribute('aria-hidden','true');
+  videoHolder.innerHTML = '';
+}
+closeModal.addEventListener('click', closeModalFn);
+modal.querySelector('.backdrop').addEventListener('click', closeModalFn);
+
+/* ====== Copy wish text ====== */
+copyBtn.addEventListener('click', async ()=>{
+  if(!selectedWish){alert('Select a wish first.'); return;}
+  const text = `${selectedWish.title}\n\n${selectedWish.message}\n\n${selectedWish.from}`;
+  try{
+    await navigator.clipboard.writeText(text);
+    copyBtn.textContent = 'Copied ✓';
+    setTimeout(()=> copyBtn.textContent = 'Copy', 1500);
+  }catch(e){
+    alert('Copy failed. Your browser may not allow clipboard access.');
+  }
+});
+
+/* ====== Download as PNG using SVG serialization ====== */
+downloadBtn.addEventListener('click', async ()=>{
+  if(!selectedWish){alert('Select a wish first.'); return;}
+  // Build an SVG string same as displayed, but ensure width/height fixed
+  const w = 1200, h = 720; // high-res
+  const svgStr = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
+      <defs>
+        <linearGradient id="g1" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0" stop-color="#ff9aa2"/>
+          <stop offset="1" stop-color="#ff6b6b"/>
+        </linearGradient>
+      </defs>
+      <rect width="100%" height="100%" fill="#071826"/>
+      <rect x="36" y="36" width="${w-72}" height="${h-72}" rx="32" fill="url(#g1)" opacity="0.18"/>
+      <text x="${w/2}" y="${h*0.25}" font-family="Inter, Arial" font-size="64" fill="#ffffff" text-anchor="middle">${escapeXml(selectedWish.title)}</text>
+      <foreignObject x="${w*0.07}" y="${h*0.35}" width="${w*0.86}" height="${h*0.35}">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="font-family: Inter, Arial; color: #f0f7fb; font-size:28px; text-align:center; line-height:1.4;">
+          ${escapeHtmlIntoDiv(selectedWish.message)}
+        </div>
+      </foreignObject>
+      <text x="${w*0.83}" y="${h*0.85}" font-size="22" fill="#fff" text-anchor="middle">${escapeXml(selectedWish.from)}</text>
+    </svg>
+  `.trim();
+
+  // convert svg string -> blob -> image -> download PNG
+  const svgBlob = new Blob([svgStr], {type:'image/svg+xml;charset=utf-8'});
+  const domURL = self.URL || self.webkitURL || self;
+  const url = domURL.createObjectURL(svgBlob);
+  const img = new Image();
+  img.onload = function(){
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    // fill background
+    ctx.fillStyle = "#071826";
+    ctx.fillRect(0,0,w,h);
+    ctx.drawImage(img, 0, 0);
+    domURL.revokeObjectURL(url);
+    canvas.toBlob(function(blob){
+      const a = document.createElement('a');
+      a.download = `${selectedWish.title.replace(/\s+/g,'_')}.png`;
+      a.href = URL.createObjectURL(blob);
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }, 'image/png');
+  };
+  img.onerror = function(){
+    alert('Failed to prepare download.');
+    domURL.revokeObjectURL(url);
+  };
+  img.src = url;
+});
+
+/* ====== Play selected video's link in modal ====== */
+playVideoBtn.addEventListener('click', ()=>{
+  if(selectedWish) openModalWithVideo(selectedWish.video);
+  else alert('Select a wish first (one with a video).');
+});
+
+/* ====== Send button (confetti + simulated send) ====== */
+sendBtn.addEventListener('click', ()=>{
+  if(!selectedWish){ alert('Select a wish to send.'); return; }
+  // pretend sending, then party
+  sendBtn.disabled = true;
+  sendBtn.textContent = 'Sending...';
+  setTimeout(()=>{
+    sendBtn.disabled = false;
+    sendBtn.textContent = 'Send (Confetti!)';
+    startConfetti();
+    alert(`"${selectedWish.title}" sent!`);
+  }, 850);
+});
+
+/* ====== Theme toggle ====== */
+themeToggle.addEventListener('click', ()=>{
+  const current = app.getAttribute('data-theme');
+  app.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+});
+
+/* ====== New wish (quick add demo) ====== */
+newWishBtn.addEventListener('click', ()=>{
+  const title = prompt('Quick create title (e.g., "Sparkly Wish")','Sparkly Wish');
+  if(!title) return;
+  const message = prompt('Message text','May your day sparkle with joy and new memories!');
+  if(!message) return;
+  const id = 'w' + Math.random().toString(36).slice(2,9);
+  wishes.unshift({id, title, message, from:'— From you', video: 'https://www.youtube.com/embed/3GwjfUFyY6M'});
+  renderCards();
+});
+
+/* ====== Gallery helper ====== */
+openGallery.addEventListener('click', ()=>{
+  const html = wishes.map(w=>`• ${w.title}: ${w.message}`).join('\n\n');
+  alert('Gallery:\n\n' + html);
+});
+
+/* ====== Utilities ====== */
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeXml(s){
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+}
+function escapeHtmlIntoDiv(s){
+  // preserve line breaks for foreignObject
+  return escapeHtml(s).replace(/\n/g,'<br/>');
+}
+
+/* ====== Confetti implementation (simple, lightweight) ====== */
+const confetti = {
+  ctx: confettiCanvas.getContext('2d'),
+  particles: [],
+  running:false,
+  resize(){
+    confettiCanvas.width = window.innerWidth;
+    confettiCanvas.height = window.innerHeight;
+  },
+  spawn(n=80){
+    const w = confettiCanvas.width, h = confettiCanvas.height;
+    for(let i=0;i<n;i++){
+      confetti.particles.push({
+        x: w * Math.random(),
+        y: -20 - Math.random()*200,
+        vx: (Math.random()-0.5)*6,
+        vy: 2 + Math.random()*6,
+        r: 6 + Math.random()*8,
+        rot: Math.random()*360,
+        vr: (Math.random()-0.5)*10,
+        ttl: 120 + Math.random()*120,
+        color: `hsl(${Math.floor(Math.random()*360)} 80% 60%)`
+      });
+    }
+  },
+  update(){
+    const ctx = confetti.ctx;
+    ctx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+    confetti.particles = confetti.particles.filter(p => p.ttl>0);
+    for(const p of confetti.particles){
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.12; // gravity
+      p.rot += p.vr;
+      p.ttl--;
+      // draw rectangle transformed (rotate)
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI/180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.r/2, -p.r/2, p.r, p.r*0.6);
+      ctx.restore();
+    }
+  },
+  loop(){
+    if(!confetti.running) return;
+    confetti.update();
+    if(confetti.particles.length === 0){
+      confetti.running = false;
+      confetti.ctx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+      return;
+    }
+    requestAnimationFrame(confetti.loop.bind(confetti));
+  },
+  start(){
+    confetti.resize();
+    confetti.spawn(120);
+    if(!confetti.running){
+      confetti.running = true;
+      confetti.loop();
+      // auto-stop after a while
+      setTimeout(()=>{ confetti.particles = []; }, 3500);
+    }
+  }
+};
+function startConfetti(){ confetti.start(); }
+window.addEventListener('resize', ()=> confetti.resize());
+
+/* ====== Setup initial render ====== */
+renderCards();
+selectWishById(wishes[0].id);
+
+/* ====== keyboard shortcuts (optional) ====== */
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape') closeModalFn();
+  if(e.ctrlKey && e.key.toLowerCase()==='d'){ e.preventDefault(); downloadBtn.click(); }
+});
+
+/* ====== small accessibility / focus management for modal ====== */
+modal.addEventListener('keydown', (e)=>{
+  if(e.key === 'Tab') {
+    // keep focus inside modal if open
+    const focusables = modal.querySelectorAll('button, iframe, a');
+    if(focusables.length>0){
+      focusables[0].focus();
+    }
+  }
+});
+
+/* === helper: escape HTML for injecting into cards safely === */
+function safeText(s){ return String(s).replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+</script>
+</body>
+</html>

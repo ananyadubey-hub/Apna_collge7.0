@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bootstrap Learning Page</title>
+  
+  <!-- Bootstrap CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+  <style>
+    body {
+      scroll-behavior: smooth;
+    }
+    .hero {
+      background: linear-gradient(90deg, #007bff, #6610f2);
+      color: white;
+      padding: 100px 0;
+      text-align: center;
+    }
+    .hero h1 {
+      font-weight: bold;
+    }
+    footer {
+      background-color: #212529;
+      color: white;
+      padding: 20px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 🔹 Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#">BootstrapLearn</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#topics">Topics</a></li>
+          <li class="nav-item"><a class="nav-link" href="#projects">Projects</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 🔹 Hero Section -->
+  <section class="hero" id="home">
+    <div class="container">
+      <h1>Learn Bootstrap in 2 Days 🚀</h1>
+      <p class="lead mt-3">Master responsive design, grids, and components — all in just two days!</p>
+      <a href="#topics" class="btn btn-light btn-lg mt-4">Start Learning</a>
+    </div>
+  </section>
+
+  <!-- 🔹 Topics Section -->
+  <section class="py-5" id="topics">
+    <div class="container">
+      <h2 class="text-center fw-bold mb-4">Bootstrap Key Topics</h2>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card shadow-sm h-100">
+            <div class="card-body">
+              <h5 class="card-title text-primary">1️⃣ Grid System</h5>
+              <p class="card-text">Learn how to build responsive layouts with Bootstrap’s 12-column grid system.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card shadow-sm h-100">
+            <div class="card-body">
+              <h5 class="card-title text-success">2️⃣ Components</h5>
+              <p class="card-text">Use ready-made components like navbar, cards, buttons, and modals for faster design.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card shadow-sm h-100">
+            <div class="card-body">
+              <h5 class="card-title text-danger">3️⃣ Utilities</h5>
+              <p class="card-text">Master spacing, colors, text, and display utilities to style elements quickly.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 🔹 Project Section -->
+  <section class="py-5 bg-light" id="projects">
+    <div class="container">
+      <h2 class="text-center fw-bold mb-4">Mini Practice Projects</h2>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card h-100 shadow">
+            <img src="https://via.placeholder.com/400x200" class="card-img-top" alt="Portfolio">
+            <div class="card-body">
+              <h5 class="card-title">Portfolio Page</h5>
+              <p class="card-text">Create a personal portfolio using Bootstrap grid and buttons.</p>
+              <a href="#" class="btn btn-primary">View Demo</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card h-100 shadow">
+            <img src="https://via.placeholder.com/400x200" class="card-img-top" alt="Landing">
+            <div class="card-body">
+              <h5 class="card-title">Landing Page</h5>
+              <p class="card-text">Build a modern landing page with hero, cards, and responsive navbar.</p>
+              <a href="#" class="btn btn-success">View Demo</a>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card h-100 shadow">
+            <img src="https://via.placeholder.com/400x200" class="card-img-top" alt="Login Form">
+            <div class="card-body">
+              <h5 class="card-title">Login Form</h5>
+              <p class="card-text">Design a login page using Bootstrap form and alignment utilities.</p>
+              <a href="#" class="btn btn-danger">View Demo</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 🔹 Contact Section -->
+  <section class="py-5" id="contact">
+    <div class="container">
+      <h2 class="text-center fw-bold mb-4">Contact Me</h2>
+      <form class="w-75 mx-auto">
+        <div class="mb-3">
+          <label class="form-label">Name</label>
+          <input type="text" class="form-control" placeholder="Enter your name" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" placeholder="Enter your email" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Message</label>
+          <textarea class="form-control" rows="3" placeholder="Write your message..."></textarea>
+        </div>
+        <button class="btn btn-primary">Send Message</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 🔹 Footer -->
+  <footer class="text-center">
+    <p class="mb-0">© 2025 Bootstrap Learning Page | Designed by Ananya 💻</p>
+  </footer>
+
+</body>
+</html>

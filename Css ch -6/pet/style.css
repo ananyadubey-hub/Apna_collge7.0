@@ -1,0 +1,27 @@
+img{
+
+  border-radius: 20px;
+  
+  width: 100%;
+}
+.card{
+    border-radius: 25px;
+  border: 2px solid black;;
+
+  width: 300px;
+  padding: 10px;
+  margin: 10px;
+}
+h2{
+  color: red;
+
+}
+#pets{
+  display: flex;
+  justify-content: space-evenly;
+}
+@media(max-width:375){
+  #pets{
+    flex-wrap: wrap;
+  }
+}
